@@ -1,5 +1,6 @@
-import { projects } from "@/lib/projects";
-import { achievements } from "@/lib/achievements";
+import "server-only";
+import { getProjects, type Project } from "@/lib/projects";
+import { getAchievements, type Achievement } from "@/lib/achievements";
 
 // View model shared by the projects and hackathons pages. Both collections are
 // normalised here (on the server) so the client components render one shape.
@@ -53,7 +54,7 @@ const toBlocks = (body: string[]): Block[] =>
       : { kind: "p", text: line.replace(/^> /, ""), id: "" }
   );
 
-function projectItems(): CollectionItem[] {
+function projectItems(projects: Project[]): CollectionItem[] {
   return projects.map((p) => ({
     slug: p.slug,
     title: p.title,
@@ -103,7 +104,7 @@ function projectItems(): CollectionItem[] {
   }));
 }
 
-function hackathonItems(): CollectionItem[] {
+function hackathonItems(achievements: Achievement[], projects: Project[]): CollectionItem[] {
   return achievements.map((a) => {
     const winner = Boolean(a.facts?.result);
     const project = projects.find((p) => p.slug === a.projectSlug);
@@ -157,5 +158,8 @@ function hackathonItems(): CollectionItem[] {
   });
 }
 
-export const getItems = (kind: CollectionKind) =>
-  kind === "projects" ? projectItems() : hackathonItems();
+export async function getItems(kind: CollectionKind): Promise<CollectionItem[]> {
+  if (kind === "projects") return projectItems(await getProjects());
+  const [achievements, projects] = await Promise.all([getAchievements(), getProjects()]);
+  return hackathonItems(achievements, projects);
+}

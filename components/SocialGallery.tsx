@@ -3,24 +3,16 @@
 import Image from "next/image";
 import { useState } from "react";
 import { socials } from "@/lib/site";
+import type { Photo } from "@/lib/photos";
 import { useInView, useMedia, useWide } from "@/lib/hooks";
 import Reveal from "@/components/Reveal";
 import SectionHeading from "@/components/SectionHeading";
 
-// Array order = fan order, left to right.
-const images = [
-  "/images/socials/ethmumbai-portrait.jpg",
-  "/images/socials/river-portrait.jpg",
-  "/images/socials/sunrise-trek.jpg",
-  "/images/socials/social-card.JPG",
-  "/images/socials/beach-portrait.jpg",
-  "/images/socials/trek.jpg",
-];
-
 const EASE = "cubic-bezier(0.32,0.72,0,1)";
 
-/** Photos fan out of a stack when scrolled into view; tap one to pull it forward. */
-export default function SocialGallery() {
+/** Photos fan out of a stack when scrolled into view; tap one to pull it forward.
+ * `images` comes from the `photos` table (array order = fan order, left to right). */
+export default function SocialGallery({ images }: { images: Pick<Photo, "src" | "alt">[] }) {
   const wide = useWide();
   const touch = useMedia("(hover: none)");
   const [ref, fanned] = useInView<HTMLDivElement>(0.4);
@@ -38,7 +30,7 @@ export default function SocialGallery() {
         className="relative h-[340px] overflow-hidden min-[700px]:h-[480px]"
         style={{ perspective: 1200 }}
       >
-        {images.map((src, i) => {
+        {images.map(({ src, alt }, i) => {
           const o = i - mid;
           const f = focus === i;
           const transform = !fanned
@@ -63,7 +55,7 @@ export default function SocialGallery() {
                 zIndex: f ? 50 : Math.round(10 - Math.abs(o) * 2),
               }}
             >
-              <Image src={src} alt={`Social photo ${i + 1}`} fill sizes="240px" className="object-cover" />
+              <Image src={src} alt={alt || `Social photo ${i + 1}`} fill sizes="240px" className="object-cover" />
             </button>
           );
         })}

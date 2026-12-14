@@ -3,20 +3,20 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { projects } from "@/lib/projects";
+import type { Project } from "@/lib/projects";
 import { useVisibleScroll, useWide } from "@/lib/hooks";
 import SectionHeading from "@/components/SectionHeading";
 
-const FEATURED = 3;
+/** The fields of a project a card renders (fetched on the server by app/page.tsx). */
+export type ProjectCard = Pick<Project, "slug" | "title" | "category" | "image" | "summary" | "tags">;
 
 /**
  * Selected works. On phones the cards are sticky and stack: as the next card
  * slides over, the one beneath shrinks and dims. On wide screens it's a grid.
  */
-export default function ProjectCarousel() {
+export default function ProjectCarousel({ featured, total }: { featured: ProjectCard[]; total: number }) {
   const wide = useWide();
   const gridRef = useRef<HTMLDivElement>(null);
-  const featured = projects.slice(0, FEATURED);
 
   const applyStack = () => {
     const grid = gridRef.current;
@@ -55,7 +55,7 @@ export default function ProjectCarousel() {
         eyebrow="Projects"
         title="Selected works"
         href="/projects"
-        hrefLabel={`View all ${projects.length} projects`}
+        hrefLabel={`View all ${total} projects`}
       />
       <div
         ref={gridRef}
@@ -102,7 +102,7 @@ export default function ProjectCarousel() {
                     color: "var(--fg)",
                   }}
                 >
-                  {String(i + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+                  {String(i + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
                 </span>
               </div>
               <div className="flex flex-col gap-2 px-2 pb-2 pt-4">

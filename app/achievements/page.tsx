@@ -8,10 +8,10 @@ export const metadata: Metadata = {
   description: "Hackathon stories and wins by Harshavardhan Khamkar.",
 };
 
-export default function AchievementsPage() {
+export default async function AchievementsPage() {
   return (
     <>
-      <CollectionList kind="hackathons" items={getItems("hackathons")} />
+      <CollectionList kind="hackathons" items={await getItems("hackathons")} />
       <MiniFooter />
     </>
   );

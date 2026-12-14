@@ -2,19 +2,26 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { achievements, type Achievement } from "@/lib/achievements";
-import { projects } from "@/lib/projects";
+import type { Achievement } from "@/lib/achievements";
+import type { Project } from "@/lib/projects";
 import Reveal from "@/components/Reveal";
 import SectionHeading from "@/components/SectionHeading";
 
 const FEATURED_SLUG = "google-cloud-agentic-ai-day";
 
-const thumb = (a: Achievement) => a.previewImage ?? a.image;
-const thumbPos = (a: Achievement) => a.previewPosition ?? a.heroPosition ?? "center 20%";
-const built = (a: Achievement) =>
-  a.facts?.built ?? projects.find((p) => p.slug === a.projectSlug)?.title;
+/** The fields of an achievement this section renders (fetched on the server by app/page.tsx). */
+export type HackathonCard = Pick<
+  Achievement,
+  "slug" | "title" | "date" | "location" | "image" | "previewImage" | "previewPosition" | "heroPosition" | "facts" | "projectSlug"
+>;
+export type ProjectRef = Pick<Project, "slug" | "title">;
 
-export default function Achievements() {
+const thumb = (a: HackathonCard) => a.previewImage ?? a.image;
+const thumbPos = (a: HackathonCard) => a.previewPosition ?? a.heroPosition ?? "center 20%";
+
+export default function Achievements({ achievements, projects }: { achievements: HackathonCard[]; projects: ProjectRef[] }) {
+  const built = (a: HackathonCard) =>
+    a.facts?.built ?? projects.find((p) => p.slug === a.projectSlug)?.title;
   const featured = achievements.find((a) => a.slug === FEATURED_SLUG) ?? achievements[0];
   const rest = achievements.filter((a) => a !== featured);
   if (!featured) return null;

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored taste-skill diagram kit (copied verbatim, not edited here).
+    "public/assets/**",
   ]),
 ]);
 

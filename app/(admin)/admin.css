@@ -1,0 +1,243 @@
+/* ── Admin (/admin, /dashboard/**) ──────────────────────────────────────────
+   Loaded only by app/(admin)/layout.tsx. Every rule is scoped under .adm so
+   nothing here can touch the public site, even after a client-side
+   navigation keeps this stylesheet around. Colours come from the site tokens
+   in app/globals.css; --adm-danger is the one admin-only colour.
+
+   The rules sit in Tailwind's `components` layer so utility classes on the
+   same element (w-*, text-*, rounded-*, hover:*) override them, as they
+   would any component class. The order statement repeats Tailwind's, so the
+   layers stay ordered even if this file happens to load first. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .adm {
+    --adm-danger: #ff6b6b;
+    --adm-dangerSoft: rgba(255, 107, 107, 0.1);
+    --adm-dangerLine: rgba(255, 107, 107, 0.45);
+    --adm-sidebar: 232px;
+    --adm-t: 160ms ease;
+    min-height: 100dvh;
+    color: var(--fg);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  :root[data-theme="light"] .adm {
+    --adm-danger: #c42b2b;
+    --adm-dangerSoft: rgba(196, 43, 43, 0.07);
+    --adm-dangerLine: rgba(196, 43, 43, 0.4);
+  }
+
+  /* Visible keyboard focus everywhere in the admin. */
+  .adm :focus-visible {
+    outline: 2px solid var(--accentLine);
+    outline-offset: 2px;
+  }
+
+  /* Section labels: mono, uppercase, tracked. */
+  .adm-label {
+    font-family: var(--font-geist-mono), "Geist Mono", monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .adm-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+  }
+
+  /* Inputs */
+  .adm-input {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+    transition: border-color var(--adm-t), box-shadow var(--adm-t);
+  }
+  .adm-input::placeholder { color: var(--muted); opacity: 0.7; }
+  .adm-input:hover { border-color: color-mix(in oklab, var(--fg) 22%, transparent); }
+  .adm-input:focus { outline: none; border-color: var(--accentLine); box-shadow: 0 0 0 3px var(--accentSoft); }
+  .adm-input[aria-invalid="true"] { border-color: var(--adm-dangerLine); }
+  .adm-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px var(--adm-dangerSoft); }
+  textarea.adm-input { resize: vertical; min-height: 88px; line-height: 1.55; }
+  select.adm-input { appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+  .adm-input.mono { font-size: 13px; }
+
+  /* Buttons */
+  .adm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--adm-t), border-color var(--adm-t), color var(--adm-t), opacity var(--adm-t);
+  }
+  .adm-btn:hover:not(:disabled) { background: var(--surface2); }
+  .adm-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .adm-btn i { font-size: 16px; }
+  .adm-btn-sm { min-height: 30px; padding: 0 10px; font-size: 13px; }
+  .adm-btn-icon { width: 32px; min-height: 32px; padding: 0; }
+  .adm-btn-primary { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+  .adm-btn-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--accent) 86%, #fff); }
+  .adm-btn-danger { color: var(--adm-danger); border-color: var(--adm-dangerLine); }
+  .adm-btn-danger:hover:not(:disabled) { background: var(--adm-dangerSoft); }
+  .adm-btn-dangerFill { background: var(--adm-danger); border-color: var(--adm-danger); color: #fff; font-weight: 600; }
+  .adm-btn-dangerFill:hover:not(:disabled) { background: color-mix(in oklab, var(--adm-danger) 88%, #000); }
+
+  .adm-error { color: var(--adm-danger); }
+  .adm-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    height: 28px; padding: 0 4px 0 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface2);
+    font-family: var(--font-geist-mono), monospace; font-size: 12px;
+  }
+
+  /* Layout: sidebar ≥ 900px, top bar below. */
+  .adm-shell { display: grid; grid-template-columns: var(--adm-sidebar) minmax(0, 1fr); min-height: 100dvh; }
+  .adm-side {
+    position: sticky; top: 0; height: 100dvh;
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 20px 14px; border-right: 1px solid var(--line); background: var(--bg);
+  }
+  .adm-brand { display: flex; flex-direction: column; padding: 4px 12px 20px; }
+  .adm-nav { display: flex; flex-direction: column; gap: 2px; }
+  .adm-sep { margin-top: auto; }
+  .adm-nav a, .adm-nav button {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    min-height: 38px; padding: 0 12px; border-radius: 12px; border: 0;
+    background: transparent; color: var(--muted); font: inherit; font-weight: 500; cursor: pointer; text-align: left;
+    transition: background-color var(--adm-t), color var(--adm-t);
+  }
+  .adm-nav a:hover, .adm-nav button:hover { background: var(--surface); color: var(--fg); }
+  .adm-nav a[aria-current="page"] { background: var(--accentSoft); color: var(--accentText); }
+  .adm-nav i { font-size: 18px; }
+  .adm-main { min-width: 0; padding: 32px 40px 120px; }
+  .adm-content { max-width: 1100px; margin: 0 auto; }
+
+  @media (max-width: 899px) {
+    .adm-shell { grid-template-columns: minmax(0, 1fr); }
+    .adm-side {
+      position: sticky; z-index: 40; height: auto; flex-direction: row; align-items: center;
+      padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--line);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .adm-side::-webkit-scrollbar { display: none; }
+    .adm-side .adm-brand { display: none; }
+    .adm-nav { display: flex; flex-direction: row; gap: 2px; }
+    .adm-nav a, .adm-nav button { width: auto; white-space: nowrap; padding: 0 10px; }
+    .adm-side .adm-sep { display: none; }
+    .adm-main { padding: 20px 16px 120px; }
+  }
+
+  /* Sticky save bar */
+  .adm-savebar {
+    position: sticky; bottom: 16px; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-top: 24px; padding: 10px 10px 10px 18px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface);
+    box-shadow: 0 12px 32px var(--shadow);
+  }
+
+  /* Native <dialog> (focus is contained and Escape closes it by default). */
+  .adm-dialog {
+    width: min(880px, calc(100vw - 32px)); max-height: calc(100dvh - 48px);
+    padding: 0; border: 1px solid var(--line); border-radius: 24px;
+    background: var(--surface); color: var(--fg);
+    box-shadow: 0 24px 64px var(--shadow);
+  }
+  .adm-dialog.adm-dialog-sm { width: min(460px, calc(100vw - 32px)); }
+  .adm-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+  :root[data-theme="light"] .adm-dialog::backdrop { background: rgba(20, 24, 20, 0.35); }
+
+  /* Checkerboard behind thumbnails so transparent images and logos read. */
+  .adm-thumb {
+    position: relative; overflow: hidden; border-radius: 12px; border: 1px solid var(--line);
+    background-color: var(--surface2);
+    background-image: linear-gradient(45deg, var(--line) 25%, transparent 25%, transparent 75%, var(--line) 75%),
+      linear-gradient(45deg, var(--line) 25%, transparent 25%, transparent 75%, var(--line) 75%);
+    background-size: 12px 12px; background-position: 0 0, 6px 6px;
+  }
+  .adm-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Focal-point picker marker */
+  .adm-focal { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 999px;
+    border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(0, 0, 0, 0.35); pointer-events: none; }
+  .adm-focal::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 99px; background: var(--accent); }
+
+  .adm-spin { animation: adm-spin 0.9s linear infinite; display: inline-block; }
+  @keyframes adm-spin { to { transform: rotate(360deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .adm *, .adm *::before, .adm *::after { transition-duration: 0ms !important; }
+    .adm-spin { animation-duration: 2.4s; }
+  }
+}
+
+/* Unlayered on purpose: app/globals.css has an unlayered `a { color: inherit }`,
+   which would beat these layered colours on <Link>s styled as buttons/nav. */
+.adm .adm-btn { color: var(--fg); }
+.adm .adm-btn-primary { color: #000; }
+.adm .adm-btn-danger { color: var(--adm-danger); }
+.adm .adm-btn-dangerFill { color: #fff; }
+.adm .adm-nav a { color: var(--muted); }
+.adm .adm-nav a:hover { color: var(--fg); }
+.adm .adm-nav a[aria-current="page"] { color: var(--accentText); }
+.adm a.adm-label { color: var(--muted); }
+.adm a.adm-label:hover, .adm a.adm-label:focus-visible { color: var(--fg); }
+.adm a.adm-hoverAccent:hover { color: var(--accentText); }
+.adm a.adm-underline:hover { text-decoration: underline; }
+
+/* Status (published / hidden / draft), drafts banner, muted rows. */
+@layer components {
+  .adm-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 22px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line);
+    font-family: var(--font-geist-mono), "Geist Mono", monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  }
+  /* Published is the normal case: quiet, so Hidden and Draft stand out. */
+  .adm-badge-published { border-color: transparent; padding-left: 0; color: var(--muted); }
+  .adm-badge-published i { color: var(--accent); }
+  :root[data-theme="light"] .adm .adm-badge-published i { color: var(--accentText); }
+  .adm-badge-hidden { background: var(--surface2); color: var(--muted); }
+  .adm-badge-draft { border-style: dashed; color: var(--fg); }
+  .adm-badge-pending { border-color: var(--accentLine); color: var(--fg); }
+
+  .adm-banner {
+    padding: 12px 12px 12px 16px; border-radius: 16px;
+    border: 1px solid var(--accentLine); background: var(--accentSoft); color: var(--fg);
+  }
+
+  .adm-btn-ghost { border-color: transparent; color: var(--muted); }
+
+  /* Rows that aren't on the site: dimmed content, controls stay full strength. */
+  .adm-row-off .adm-row-content { opacity: 0.55; }
+
+  @media (max-width: 699px) {
+    .adm-savebar { flex-wrap: wrap; border-radius: 22px; padding: 10px; }
+    .adm-savebar-status { flex-basis: 100%; padding: 0 6px; white-space: normal; }
+    .adm-savebar-actions { width: 100%; justify-content: flex-end; }
+    .adm-savebar-hideLabel { display: none; }
+    .adm-savebar .adm-btn { padding: 0 11px; gap: 5px; }
+    .adm-savebar .adm-btn-ghost { padding: 0 8px; }
+  }
+}
+.adm .adm-btn-ghost { color: var(--muted); }
+.adm .adm-btn-ghost:hover:not(:disabled) { color: var(--fg); }

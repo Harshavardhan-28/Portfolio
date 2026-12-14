@@ -6,6 +6,7 @@ import "@phosphor-icons/web/regular/style.css";
 import "@phosphor-icons/web/fill/style.css";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
+import PublicChrome from "@/components/PublicChrome";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -46,10 +47,15 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <SiteHeader />
+        {/* PublicChrome hides the header and analytics on /admin and /dashboard. */}
+        <PublicChrome>
+          <SiteHeader />
+        </PublicChrome>
         {children}
-        <Analytics />
-        <SpeedInsights />
+        <PublicChrome>
+          <Analytics />
+          <SpeedInsights />
+        </PublicChrome>
       </body>
     </html>
   );

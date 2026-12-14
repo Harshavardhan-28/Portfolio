@@ -7,6 +7,15 @@ import { sections, socials } from "@/lib/site";
 import { toggleTheme, useIsDark } from "@/lib/hooks";
 
 const EASE = "cubic-bezier(0.32,0.72,0,1)";
+// Closing eases in and out so the shrinking circle neither snaps shut nor lingers as a dot.
+const EASE_CLOSE = "cubic-bezier(0.65,0,0.35,1)";
+const OPEN_MS = 800;
+const CLOSE_MS = 600;
+// Circle centred on the menu button, sized to just reach the far corner (no dead time
+// spent growing past the viewport).
+const CIRCLE_X = "calc(100% - 38px)";
+const CIRCLE_Y = 34;
+const CIRCLE_D = "calc(2 * hypot(100vw, 100vh))";
 
 /** Which home-page section is under the reader, updated on scroll. */
 function useActiveSection(enabled: boolean) {
@@ -56,7 +65,9 @@ export default function SiteHeader() {
       ? 3
       : pathname.startsWith("/achievements")
         ? 4
-        : -1;
+        : pathname.startsWith("/experience")
+          ? 5
+          : -1;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -65,15 +76,16 @@ export default function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Tell the rest of the page (the bird canvas) the menu is active; clear it once the
-  // close animation has finished.
+  // Tell the rest of the page (the bird canvas) the menu fully covers it, but only once the
+  // open animation has finished; clear it the moment closing starts so the birds are already
+  // flying as the circle reveals them.
   useEffect(() => {
     const html = document.documentElement;
-    if (menu) {
-      html.dataset.menu = "open";
+    if (!menu) {
+      delete html.dataset.menu;
       return;
     }
-    const t = setTimeout(() => delete html.dataset.menu, 1000);
+    const t = setTimeout(() => (html.dataset.menu = "open"), OPEN_MS);
     return () => clearTimeout(t);
   }, [menu]);
 
@@ -112,19 +124,34 @@ export default function SiteHeader() {
 
   return (
     <>
+      {/* The menu's backdrop: a solid circle grown from the menu button. It animates only
+          `transform`, which the compositor handles without repainting, so the bird canvas can
+          keep drawing underneath while it closes. (A clip-path animation repaints every frame
+          and, combined with the redrawing canvas, flickered.) */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed z-[58] rounded-full"
+        style={{
+          left: CIRCLE_X,
+          top: CIRCLE_Y,
+          width: CIRCLE_D,
+          height: CIRCLE_D,
+          background: "var(--menuSolid)",
+          transform: `translate(-50%, -50%) scale(${menu ? 1 : 0})`,
+          willChange: "transform",
+          visibility: menu ? "visible" : "hidden",
+          transition: menu
+            ? `transform ${OPEN_MS}ms ${EASE}, visibility 0s linear 0ms`
+            : `transform ${CLOSE_MS}ms ${EASE_CLOSE}, visibility 0s linear ${CLOSE_MS}ms`,
+        }}
+      />
       <div
         aria-hidden={!menu}
         className="fixed inset-0 z-[58] box-border flex flex-col justify-between overflow-y-auto px-6 pb-10 pt-24"
         style={{
-          // Opaque enough to need no backdrop blur; a full-screen blur over the animating
-          // canvas, under a clip-path animation, flashed on close.
-          background: "var(--menuSolid)",
-          clipPath: menu
-            ? "circle(150% at calc(100% - 38px) 34px)"
-            : "circle(0px at calc(100% - 38px) 34px)",
           pointerEvents: menu ? "auto" : "none",
           visibility: menu ? "visible" : "hidden",
-          transition: `clip-path 900ms ${EASE}, visibility 0s linear ${menu ? 0 : 900}ms`,
+          transition: `visibility 0s linear ${menu ? 0 : CLOSE_MS}ms`,
         }}
       >
         <nav aria-label="Menu" className="mx-auto flex w-full max-w-[1200px] flex-col gap-1">
@@ -133,7 +160,7 @@ export default function SiteHeader() {
               <Link
                 href={s.href}
                 onClick={(e) => {
-                  // Projects and Hackathons always open their dedicated pages;
+                  // Projects, Hackathons and Experience always open their dedicated pages;
                   // the home-only entries scroll when already on the home page.
                   const onPage = s.href === "/" || s.href.startsWith("/#");
                   if (isHome && onPage) {
@@ -145,8 +172,11 @@ export default function SiteHeader() {
                 className="flex w-full items-baseline gap-4 py-1 hover:pl-2"
                 style={{
                   opacity: menu ? 1 : 0,
-                  transform: `translateY(${menu ? 0 : 56}px)`,
-                  transition: `opacity 800ms ${EASE} ${menu ? 150 + i * 50 : 0}ms, transform 800ms ${EASE} ${menu ? 150 + i * 50 : 0}ms, padding 500ms ${EASE}`,
+                  transform: `translateY(${menu ? 0 : 24}px)`,
+                  // Staggered in; all out together, quickly, ahead of the closing circle.
+                  transition: menu
+                    ? `opacity 700ms ${EASE} ${120 + i * 45}ms, transform 700ms ${EASE} ${120 + i * 45}ms, padding 500ms ${EASE}`
+                    : `opacity 250ms ${EASE_CLOSE}, transform 250ms ${EASE_CLOSE}, padding 500ms ${EASE}`,
                 }}
               >
                 <span className="mono w-6 text-xs font-medium" style={{ color: "var(--muted)" }}>
@@ -169,8 +199,10 @@ export default function SiteHeader() {
           className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 pt-8"
           style={{
             opacity: menu ? 1 : 0,
-            transform: `translateY(${menu ? 0 : 24}px)`,
-            transition: `opacity 800ms ${EASE} 450ms, transform 800ms ${EASE} 450ms`,
+            transform: `translateY(${menu ? 0 : 16}px)`,
+            transition: menu
+              ? `opacity 700ms ${EASE} 400ms, transform 700ms ${EASE} 400ms`
+              : `opacity 250ms ${EASE_CLOSE}, transform 250ms ${EASE_CLOSE}`,
           }}
         >
           <div className="flex flex-wrap gap-2">

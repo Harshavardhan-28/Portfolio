@@ -19,7 +19,7 @@
   --glass: rgba(24, 24, 24, 0.72);
   --shadow: rgba(0, 0, 0, 0.55);
   --menuBg: rgba(0, 0, 0, 0.86);
-  --menuSolid: rgba(0, 0, 0, 0.96);
+  --menuSolid: #000000;
   --strokeLetter: rgba(255, 255, 255, 0.16);
   --glow: rgba(0, 255, 65, 0.13);
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
@@ -42,7 +42,7 @@
   --glass: rgba(255, 255, 255, 0.74);
   --shadow: rgba(20, 30, 20, 0.12);
   --menuBg: rgba(245, 246, 244, 0.9);
-  --menuSolid: rgba(245, 246, 244, 0.97);
+  --menuSolid: #f5f6f4;
   --strokeLetter: rgba(0, 0, 0, 0.14);
   --glow: rgba(0, 220, 60, 0.16);
   color-scheme: light;
@@ -102,6 +102,71 @@ button {
 .hover-accent { transition: color 400ms var(--ease); }
 .hover-accent:hover { color: var(--accentText); }
 .hover-fg:hover { color: var(--fg); }
+
+/* ── Work diagrams (components/WorkDiagram.tsx) ─────────────────────────────
+   The diagram kit (public/assets/diagrams/diagram.css) draws through --dg-*
+   variables; this maps them onto the site tokens so the picture is native in
+   both themes. Lines are hairlines, nodes are surface tiles, the light is the
+   accent green (the darker readable green in the light theme). */
+.work-dg {
+  --font-text: var(--font-geist-sans), "Geist", sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", monospace;
+  --r-sm: 8px;
+}
+.work-dg .dg {
+  --dg-ink: var(--fg);
+  --dg-muted: var(--muted);
+  --dg-accent: var(--accentText);
+  --dg-accent-ink: #000;
+  --dg-node: var(--surface2);
+  --dg-border: var(--line);
+  --dg-line: color-mix(in oklab, var(--fg) 16%, transparent);
+  --dg-faint: var(--line);
+}
+:root[data-theme="light"] .work-dg .dg {
+  --dg-accent-ink: #fff;
+  --dg-node: var(--surface);
+}
+/* A held diagram of work that was studied rather than built rests unlit. */
+.work-dg[data-quiet] .dg-lit { display: none; }
+.work-dg[data-quiet] .dg-node.is-hit {
+  border-color: var(--dg-border);
+  box-shadow: var(--dg-shadow);
+}
+.work-dg .dg-pause {
+  background: var(--surface2);
+  color: var(--fg);
+  border-color: var(--line);
+}
+
+/* Experience cards (components/Experience.tsx): the whole card is one link (a
+   stretched ::after), so the diagram's pause disc can sit above it as its own
+   button instead of inside an <a>. */
+.work-card {
+  border-color: var(--line);
+  transition: transform 500ms var(--ease), border-color 500ms var(--ease);
+}
+.work-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: 24px;
+}
+.work-link:focus-visible { outline: none; }
+.work-card:has(.work-link:focus-visible) {
+  outline: 2px solid var(--accentLine);
+  outline-offset: 3px;
+}
+.work-arrow { transition: transform 500ms var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .work-card:hover { transform: translateY(-2px); border-color: var(--accentLine); }
+  .work-card:hover .work-arrow { transform: rotate(45deg); }
+}
+.work-card:active { transform: scale(0.99); }
+@media (prefers-reduced-motion: reduce) {
+  .work-card, .work-arrow { transition: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .pulse-dot { animation: none; }

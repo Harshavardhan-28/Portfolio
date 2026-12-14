@@ -49,7 +49,8 @@ function useIstTime() {
   return now;
 }
 
-export default function Footer({ isHome = false }: { isHome?: boolean }) {
+/** `work`: the projects listed under "Work" (app/page.tsx passes the first four, in display order). */
+export default function Footer({ isHome = false, work }: { isHome?: boolean; work: { slug: string; title: string }[] }) {
   const now = useIstTime();
   const phase = now ? dayPhase(now.hour, now.minute) : null;
   const taglineRef = useRef<HTMLParagraphElement>(null);
@@ -68,7 +69,7 @@ export default function Footer({ isHome = false }: { isHome?: boolean }) {
     ["About", "/#about"],
     ["Projects", "/projects"],
     ["Hackathons", "/achievements"],
-    ["Experience", "/#experience"],
+    ["Experience", "/experience"],
   ];
 
   return (
@@ -128,14 +129,9 @@ export default function Footer({ isHome = false }: { isHome?: boolean }) {
         </div>
         <div className="flex flex-col items-start gap-3">
           <span className={headCls} style={{ letterSpacing: ".1em", color: "var(--muted)" }}>Work</span>
-          {["PRISM", "Raseed", "Job Hunter", "Cloak402"].map((n, i) => (
-            <Link
-              key={n}
-              href={["/projects/prism", "/projects/raseed", "/projects/job-hunter", "/projects/cloak402"][i]}
-              className={linkCls}
-              style={{ color: "var(--fg)" }}
-            >
-              {n}
+          {work.map((p) => (
+            <Link key={p.slug} href={`/projects/${p.slug}`} className={linkCls} style={{ color: "var(--fg)" }}>
+              {p.title}
             </Link>
           ))}
         </div>

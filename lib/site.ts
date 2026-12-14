@@ -28,6 +28,6 @@ export const sections = [
   { id: "stack", label: "Tech stack", icon: "stack", href: "/#stack" },
   { id: "projects", label: "Projects", icon: "squares-four", href: "/projects" },
   { id: "hackathons", label: "Hackathons", icon: "trophy", href: "/achievements" },
-  { id: "experience", label: "Experience", icon: "briefcase", href: "/#experience" },
+  { id: "experience", label: "Experience", icon: "briefcase", href: "/experience" },
   { id: "images", label: "Socials", icon: "images", href: "/#images" },
 ] as const;
